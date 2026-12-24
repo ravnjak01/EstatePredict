@@ -12,10 +12,10 @@ const PredictionForm = () => {
   const [locations, setLocations] = useState<Location[]>([]);
   const [propertyTypes, setPropertyTypes] = useState<PropertyType[]>([]);
 
-  const [formData, setFormData] = useState<PredictionRequest>({
-    area: 0,
-    numberOfRooms: 0,
-    yearBuilt: 2000,
+  const [formData, setFormData] = useState({
+    area: "",
+    numberOfRooms: "",
+    yearBuilt: "2000",
     hasParking: false,
     hasLift: false,
     condition: "",
@@ -57,11 +57,7 @@ const PredictionForm = () => {
       [name]:
         type === "checkbox"
           ? (e.target as HTMLInputElement).checked
-          : name === "area" ||
-            name === "numberOfRooms" ||
-            name === "yearBuilt" ||
-            name === "locationId" ||
-            name === "propertyTypeId"
+          : name === "locationId" || name === "propertyTypeId"
           ? Number(value)
           : value,
     }));
@@ -75,7 +71,13 @@ const PredictionForm = () => {
     setPrediction(null);
 
     try {
-      const result = await predictPrice(formData);
+      const request: PredictionRequest = {
+        ...formData,
+        area: Number(formData.area),
+        numberOfRooms: Number(formData.numberOfRooms),
+        yearBuilt: Number(formData.yearBuilt),
+      };
+      const result = await predictPrice(request);
 
       setPrediction(result);
     } catch {
@@ -87,13 +89,19 @@ const PredictionForm = () => {
 
   return (
     <div className="prediction-container">
-      <h1 className="prediction-title">Property Price Prediction</h1>
+      <div className="prediction-header">
+        <span className="prediction-kicker">Property valuation</span>
+        <h1 className="prediction-title">Estimate property price</h1>
+        <p>Enter the property details below for an instant market estimate.</p>
+      </div>
 
       <form onSubmit={handleSubmit}>
         <div className="form-grid">
           <div className="form-group">
-            <label>Area (m²)</label>
+            <label htmlFor="area">Area</label>
+            <div className="input-with-unit">
            <input
+            id="area"
             type="number"
             className="number-input"
             name="area"
@@ -101,13 +109,17 @@ const PredictionForm = () => {
             onChange={handleChange}
             min="1"
             step="any"
+            placeholder="e.g. 85"
             required
           />
+            <span>m²</span>
+            </div>
           </div>
 
           <div className="form-group">
-            <label>Number of rooms</label>
+            <label htmlFor="numberOfRooms">Number of rooms</label>
            <input
+            id="numberOfRooms"
             type="number"
             className="number-input"
             name="numberOfRooms"
@@ -115,26 +127,30 @@ const PredictionForm = () => {
             onChange={handleChange}
             min="1"
             step="0.5"
+            placeholder="e.g. 3"
             required
           />
           </div>
 
           <div className="form-group">
-            <label>Year built</label>
+            <label htmlFor="yearBuilt">Year built</label>
               <input
+                id="yearBuilt"
                 type="number"
                 name="yearBuilt"
                 value={formData.yearBuilt}
                 onChange={handleChange}
                 min="1800"
                 max={new Date().getFullYear()}
+                placeholder="e.g. 2005"
                 required
               />
           </div>
 
           <div className="form-group">
-            <label>Condition</label>
+            <label htmlFor="condition">Condition</label>
             <select
+              id="condition"
               name="condition"
               value={formData.condition}
               onChange={handleChange}
@@ -149,8 +165,9 @@ const PredictionForm = () => {
           </div>
 
           <div className="form-group">
-            <label>Location</label>
+            <label htmlFor="locationId">Location</label>
             <select
+              id="locationId"
               name="locationId"
               value={formData.locationId}
               onChange={handleChange}
@@ -166,8 +183,9 @@ const PredictionForm = () => {
           </div>
 
           <div className="form-group">
-            <label>Property type</label>
+            <label htmlFor="propertyTypeId">Property type</label>
             <select
+              id="propertyTypeId"
               name="propertyTypeId"
               value={formData.propertyTypeId}
               onChange={handleChange}
