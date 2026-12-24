@@ -7,8 +7,10 @@ import "./PredictionForm.css";
 
 import type { PredictionRequest, PredictionResponse } from "../models/prediction";
 import { predictPrice } from "../services/predictionService";
+import { useTranslation } from "../i18n";
 
 const PredictionForm = () => {
+  const { t, formatNumber } = useTranslation();
   const [locations, setLocations] = useState<Location[]>([]);
   const [propertyTypes, setPropertyTypes] = useState<PropertyType[]>([]);
 
@@ -43,7 +45,7 @@ const PredictionForm = () => {
       setLocations(locationsData);
       setPropertyTypes(propertyTypesData);
     } catch {
-      setError("Failed to load locations and property types.");
+      setError(t("loadError"));
     }
   };
 
@@ -65,7 +67,6 @@ const PredictionForm = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log(formData);
     setLoading(true);
     setError("");
     setPrediction(null);
@@ -81,7 +82,7 @@ const PredictionForm = () => {
 
       setPrediction(result);
     } catch {
-      setError("Prediction failed.");
+      setError(t("predictionError"));
     } finally {
       setLoading(false);
     }
@@ -90,15 +91,15 @@ const PredictionForm = () => {
   return (
     <div className="prediction-container">
       <div className="prediction-header">
-        <span className="prediction-kicker">Property valuation</span>
-        <h1 className="prediction-title">Estimate property price</h1>
-        <p>Enter the property details below for an instant market estimate.</p>
+        <span className="prediction-kicker">{t("propertyValuation")}</span>
+        <h1 className="prediction-title">{t("estimateTitle")}</h1>
+        <p>{t("estimateIntro")}</p>
       </div>
 
       <form onSubmit={handleSubmit}>
         <div className="form-grid">
           <div className="form-group">
-            <label htmlFor="area">Area</label>
+            <label htmlFor="area">{t("area")}</label>
             <div className="input-with-unit">
            <input
             id="area"
@@ -109,7 +110,7 @@ const PredictionForm = () => {
             onChange={handleChange}
             min="1"
             step="any"
-            placeholder="e.g. 85"
+            placeholder={t("areaPlaceholder")}
             required
           />
             <span>m²</span>
@@ -117,7 +118,7 @@ const PredictionForm = () => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="numberOfRooms">Number of rooms</label>
+            <label htmlFor="numberOfRooms">{t("rooms")}</label>
            <input
             id="numberOfRooms"
             type="number"
@@ -127,13 +128,13 @@ const PredictionForm = () => {
             onChange={handleChange}
             min="1"
             step="0.5"
-            placeholder="e.g. 3"
+            placeholder={t("roomsPlaceholder")}
             required
           />
           </div>
 
           <div className="form-group">
-            <label htmlFor="yearBuilt">Year built</label>
+            <label htmlFor="yearBuilt">{t("yearBuilt")}</label>
               <input
                 id="yearBuilt"
                 type="number"
@@ -142,13 +143,13 @@ const PredictionForm = () => {
                 onChange={handleChange}
                 min="1800"
                 max={new Date().getFullYear()}
-                placeholder="e.g. 2005"
+                placeholder={t("yearPlaceholder")}
                 required
               />
           </div>
 
           <div className="form-group">
-            <label htmlFor="condition">Condition</label>
+            <label htmlFor="condition">{t("condition")}</label>
             <select
               id="condition"
               name="condition"
@@ -156,16 +157,16 @@ const PredictionForm = () => {
               onChange={handleChange}
               required
             >
-             <option value="">Select condition</option>
-            <option value="New Construction">New Construction</option>
-            <option value="Needs Renovation">Needs Renovation</option>
-            <option value="Renovated">Renovated</option>
-            <option value="Good Condition">Good Condition</option>
+             <option value="">{t("selectCondition")}</option>
+            <option value="New Construction">{t("newConstruction")}</option>
+            <option value="Needs Renovation">{t("needsRenovation")}</option>
+            <option value="Renovated">{t("renovated")}</option>
+            <option value="Good Condition">{t("goodCondition")}</option>
             </select>
           </div>
 
           <div className="form-group">
-            <label htmlFor="locationId">Location</label>
+            <label htmlFor="locationId">{t("location")}</label>
             <select
               id="locationId"
               name="locationId"
@@ -173,7 +174,7 @@ const PredictionForm = () => {
               onChange={handleChange}
               required
             >
-              <option value={0}>Select location </option>
+              <option value={0}>{t("selectLocation")}</option>
               {locations.map((location) => (
                 <option key={location.id} value={location.id}>
                   {location.city} - {location.municipality}
@@ -183,7 +184,7 @@ const PredictionForm = () => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="propertyTypeId">Property type</label>
+            <label htmlFor="propertyTypeId">{t("propertyType")}</label>
             <select
               id="propertyTypeId"
               name="propertyTypeId"
@@ -191,7 +192,7 @@ const PredictionForm = () => {
               onChange={handleChange}
               required
             >
-              <option value={0}>Select property type</option>
+              <option value={0}>{t("selectPropertyType")}</option>
               {propertyTypes.map((propertyType) => (
                 <option key={propertyType.id} value={propertyType.id}>
                   {propertyType.name}
@@ -209,7 +210,7 @@ const PredictionForm = () => {
               checked={formData.hasParking}
               onChange={handleChange}
             />
-            Has parking
+            {t("hasParking")}
           </label>
 
           <label className="checkbox-label">
@@ -219,12 +220,12 @@ const PredictionForm = () => {
               checked={formData.hasLift}
               onChange={handleChange}
             />
-            Has lift
+            {t("hasLift")}
           </label>
         </div>
 
         <button type="submit" className="submit-btn" disabled={loading}>
-          {loading ? "Predicting..." : "Predict price"}
+          {loading ? t("predicting") : t("predictPrice")}
         </button>
       </form>
 
@@ -232,17 +233,17 @@ const PredictionForm = () => {
 
       {prediction && (
         <div className="result-card">
-          <h2>Prediction result</h2>
+          <h2>{t("predictionResult")}</h2>
           <p>
-            Predicted price:{" "}
+            {t("predictedPrice")}{" "}
             <strong>
-              {prediction.predictedPrice.toLocaleString()} €
+              {formatNumber(prediction.predictedPrice)} €
             </strong>
           </p>
           <p>
-            Price per m²:{" "}
+            {t("pricePerMeter")}{" "}
             <strong>
-              {prediction.predictedPricePerSquareMeter.toLocaleString()} €
+              {formatNumber(prediction.predictedPricePerSquareMeter)} €
             </strong>
           </p>
         </div>

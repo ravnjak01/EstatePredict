@@ -2,11 +2,13 @@
 import './App.css'
 import PredictionForm from './components/PredictionForm';
 import { useEffect, useState } from 'react';
+import { useTranslation } from './i18n';
 
 const getPage = () => window.location.hash === '#predict' ? 'predict' : 'home';
 
 function App() {
   const [page, setPage] = useState(getPage);
+  const { language, setLanguage, t } = useTranslation();
 
   useEffect(() => {
     const handleHashChange = () => setPage(getPage());
@@ -18,50 +20,66 @@ function App() {
     window.location.hash = nextPage === 'predict' ? '#predict' : '#home';
   };
 
+  useEffect(() => {
+    document.title = language === 'bs'
+      ? 'EstatePredict | Procjena cijene nekretnine'
+      : 'EstatePredict | Property Price Prediction';
+  }, [language]);
+
   return (
     <div className="app-shell">
       <header className="topbar">
-        <button className="brand" onClick={() => navigate('home')} aria-label="EstatePredict home">
+        <button className="brand" onClick={() => navigate('home')} aria-label={t('brandHome')}>
           <span className="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M3 11.2 12 4l9 7.2M5.5 9.8V20h13V9.8M9.5 20v-6h5v6" /></svg>
           </span>
           <span>EstatePredict</span>
         </button>
-        <nav className="nav-links" aria-label="Main navigation">
+        <nav className="nav-links" aria-label={t('mainNavigation')}>
           <button className={page === 'home' ? 'nav-link active' : 'nav-link'} onClick={() => navigate('home')}>
-            Home
+            {t('navHome')}
           </button>
           <button className={page === 'predict' ? 'nav-link active' : 'nav-link'} onClick={() => navigate('predict')}>
-            Price prediction
+            {t('navPrediction')}
           </button>
         </nav>
-        <button className="nav-cta" onClick={() => navigate('predict')}>
-          Get estimate
-        </button>
+        <div className="nav-actions">
+          <button
+            className="language-toggle"
+            onClick={() => setLanguage(language === 'en' ? 'bs' : 'en')}
+            aria-label={t('switchLanguage')}
+            title={t('switchLanguage')}
+          >
+            {language === 'en' ? 'BS' : 'EN'}
+          </button>
+          <button className="nav-cta" onClick={() => navigate('predict')}>
+            {t('getEstimate')}
+          </button>
+        </div>
       </header>
 
       {page === 'home' ? (
         <main>
           <section className="landing">
             <div className="landing-copy">
-              <div className="eyebrow"><span /> Smart property valuation</div>
-              <h1>Know your property's <em>true value.</em></h1>
+              <div className="eyebrow"><span /> {t('eyebrow')}</div>
+              <h1>{t('heroTitleStart')} <em>{t('heroTitleEnd')}</em></h1>
               <p className="hero-lead">
-                Get an accurate, data-informed price estimate in seconds. Built for buyers, sellers, and professionals.
+                {t('heroLead')}
               </p>
               <div className="hero-actions">
                 <button className="primary-button" onClick={() => navigate('predict')}>
-                  Predict property price
+                  {t('predictPropertyPrice')}
                   <span aria-hidden="true">→</span>
                 </button>
                 <button className="text-button" onClick={() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' })}>
-                  How it works
+                  {t('howItWorks')}
                 </button>
               </div>
               
             </div>
 
-            <div className="hero-visual" aria-label="Modern house">
+            <div className="hero-visual" aria-label={t('modernHouse')}>
               <div className="house-card">
                 <div className="sun" />
                 <svg className="house-line" viewBox="0 0 520 420" aria-hidden="true">
@@ -74,9 +92,9 @@ function App() {
                   <path d="M40 370h440" />
                 </svg>
                 <div className="estimate-card">
-                  <span>Estimated value</span>
+                  <span>{t('estimatedValue')}</span>
                   <strong>€325,000</strong>
-                  <small><b>↗ 4.8%</b> market trend</small>
+                  <small><b>↗ 4.8%</b> {t('marketTrend')}</small>
                 </div>
               </div>
             </div>
@@ -85,24 +103,24 @@ function App() {
           <section className="features" id="how-it-works">
             <div className="feature">
               <span className="feature-icon">01</span>
-              <h2>Enter property details</h2>
-              <p>Add the location, size, rooms, and key features of the property.</p>
+              <h2>{t('stepOneTitle')}</h2>
+              <p>{t('stepOneText')}</p>
             </div>
             <div className="feature">
               <span className="feature-icon">02</span>
-              <h2>We analyze the market</h2>
-              <p>Our model compares your inputs with relevant property data.</p>
+              <h2>{t('stepTwoTitle')}</h2>
+              <p>{t('stepTwoText')}</p>
             </div>
             <div className="feature">
               <span className="feature-icon">03</span>
-              <h2>Receive an estimate</h2>
-              <p>Get a clear price and price-per-square-meter prediction instantly.</p>
+              <h2>{t('stepThreeTitle')}</h2>
+              <p>{t('stepThreeText')}</p>
             </div>
           </section>
         </main>
       ) : (
         <main className="prediction-page">
-          <button className="back-button" onClick={() => navigate('home')}>← Back to home</button>
+          <button className="back-button" onClick={() => navigate('home')}>← {t('backHome')}</button>
           <PredictionForm />
         </main>
       )}
