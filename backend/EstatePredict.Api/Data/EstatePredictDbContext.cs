@@ -1,5 +1,4 @@
 ﻿using EstatePredict.Api.Entities;
-using EstatePredict.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 

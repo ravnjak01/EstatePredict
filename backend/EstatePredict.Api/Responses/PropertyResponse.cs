@@ -17,7 +17,7 @@ public class PropertyResponse
     public string Condition { get; set; } = null!;
     public decimal CurrentPrice { get; set; }
 
-    public int UserId { get; set; }
+    public string UserId { get; set; }
 
     public int LocationId { get; set; }
     public int PropertyTypeId { get; set; }

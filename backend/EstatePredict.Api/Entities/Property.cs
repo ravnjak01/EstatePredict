@@ -24,8 +24,8 @@ public class Property
     public decimal CurrentPrice { get; set; }
 
     // User
-    public int UserId { get; set; }
-    public User User { get; set; } = null!;
+    public string UserId { get; set; }
+    public ApplicationUser User { get; set; } = null!;
 
     // Location
     public int LocationId { get; set; }
