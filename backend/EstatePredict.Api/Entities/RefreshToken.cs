@@ -1,6 +1,6 @@
 ﻿using EstatePredict.Api.Entities;
 
-namespace EstatePredict.Entities;
+namespace EstatePredict.Api.Entities;
 
 public class RefreshToken
 {
