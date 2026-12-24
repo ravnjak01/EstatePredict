@@ -3,6 +3,7 @@ using EstatePredict.Api.Data;
 using EstatePredict.Api.Entities;
 using EstatePredict.Api.Interfaces;
 using EstatePredict.Api.Services;
+using EstatePredict.Api.Services.Seed;
 using EstatePredict.Api.Settings;
 using EstatePredict.Data.Seeders;
 using EstatePredict.Services;
@@ -122,6 +123,9 @@ using (var scope = app.Services.CreateScope())
 
     await PropertyTypeSeeder.SeedAsync(context);
     await LocationSeeder.SeedAsync(context);
+    var roleManager =
+    scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    await IdentitySeeder.SeedAsync(roleManager);
 }
 
 
