@@ -1,5 +1,5 @@
 import type { PredictionRequest, PredictionResponse } from "../models/prediction";
-import api from "./api";
+import api from "../api/axios";
 
 
 export const predictPrice = async (

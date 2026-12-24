@@ -1,4 +1,4 @@
-import api from "./api";
+import api from "../api/axios";
 import type { Location } from "../models/location";
 
 export const getLocations=async ():Promise<Location[]>=>{
