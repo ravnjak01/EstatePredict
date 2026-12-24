@@ -3,12 +3,18 @@ import './App.css'
 import PredictionForm from './components/PredictionForm';
 import { useEffect, useState } from 'react';
 import { useTranslation } from './i18n';
+import { useAuth } from './context/AuthContext';
+import AuthModal from './components/AuthModal';
 
 const getPage = () => window.location.hash === '#predict' ? 'predict' : 'home';
 
 function App() {
   const [page, setPage] = useState(getPage);
+  const [showAuthPrompt, setShowAuthPrompt] = useState(true);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [accountError, setAccountError] = useState('');
   const { language, setLanguage, t } = useTranslation();
+  const { user, loading: authLoading, signOut } = useAuth();
 
   useEffect(() => {
     const handleHashChange = () => setPage(getPage());
@@ -20,6 +26,20 @@ function App() {
     window.location.hash = nextPage === 'predict' ? '#predict' : '#home';
   };
 
+  const dismissAuthModal = () => {
+    setShowAuthPrompt(false);
+    setAuthModalOpen(false);
+  };
+
+  const handleSignOut = async () => {
+    setAccountError('');
+    try {
+      await signOut();
+    } catch {
+      setAccountError(t('signOutFailed'));
+    }
+  };
+
   useEffect(() => {
     document.title = language === 'bs'
       ? 'EstatePredict | Procjena cijene nekretnine'
@@ -28,6 +48,9 @@ function App() {
 
   return (
     <div className="app-shell">
+      {authLoading && (
+        <div className="auth-loading-screen" role="status">{t('authLoading')}</div>
+      )}
       <header className="topbar">
         <button className="brand" onClick={() => navigate('home')} aria-label={t('brandHome')}>
           <span className="brand-mark" aria-hidden="true">
@@ -44,6 +67,18 @@ function App() {
           </button>
         </nav>
         <div className="nav-actions">
+          {user ? (
+            <div className="account-controls">
+              <span className="account-name">{user.firstName}</span>
+              <button className="account-button" onClick={() => void handleSignOut()}>
+                {t('signOut')}
+              </button>
+            </div>
+          ) : (
+            <button className="account-button" onClick={() => setAuthModalOpen(true)}>
+              {t('signIn')}
+            </button>
+          )}
           <button
             className="language-toggle"
             onClick={() => setLanguage(language === 'en' ? 'bs' : 'en')}
@@ -123,6 +158,10 @@ function App() {
           <button className="back-button" onClick={() => navigate('home')}>← {t('backHome')}</button>
           <PredictionForm />
         </main>
+      )}
+      {accountError && <p className="account-error" role="alert">{accountError}</p>}
+      {!authLoading && !user && (showAuthPrompt || authModalOpen) && (
+        <AuthModal onDismiss={dismissAuthModal} />
       )}
     </div>
   );
