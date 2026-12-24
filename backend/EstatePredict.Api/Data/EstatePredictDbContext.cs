@@ -1,20 +1,23 @@
 ﻿using EstatePredict.Api.Entities;
+using EstatePredict.Entities;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace EstatePredict.Api.Data;
 
-public class EstatePredictContext : DbContext
+public class EstatePredictContext : IdentityDbContext<ApplicationUser>
 {
     public EstatePredictContext(DbContextOptions<EstatePredictContext> options)
         : base(options)
     {
     }
 
-    public DbSet<User> Users => Set<User>();
+    public DbSet<ApplicationUser> Users => Set<ApplicationUser>();
     public DbSet<Property> Properties => Set<Property>();
     public DbSet<Location> Locations => Set<Location>();
     public DbSet<PropertyType> PropertyTypes => Set<PropertyType>();
     public DbSet<Prediction> Predictions => Set<Prediction>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -22,32 +25,17 @@ public class EstatePredictContext : DbContext
 
         // USER
 
-        modelBuilder.Entity<User>(entity =>
-        {
-            entity.HasKey(u => u.Id);
+        base.OnModelCreating(modelBuilder);
 
-            entity.Property(u => u.FirstName)
-                .IsRequired()
-                .HasMaxLength(100);
+        modelBuilder.Entity<RefreshToken>()
+            .HasOne(rt => rt.User)
+            .WithMany()
+            .HasForeignKey(rt => rt.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
 
-            entity.Property(u => u.LastName)
-                .IsRequired()
-                .HasMaxLength(100);
-
-            entity.Property(u => u.Email)
-                .IsRequired()
-                .HasMaxLength(255);
-
-            entity.Property(u => u.PasswordHash)
-                .IsRequired();
-
-            entity.Property(u => u.Role)
-                .IsRequired()
-                .HasMaxLength(50);
-
-            entity.HasIndex(u => u.Email)
-                .IsUnique();
-        });
+        modelBuilder.Entity<RefreshToken>()
+            .HasIndex(rt => rt.TokenHash)
+            .IsUnique();
 
 
         // LOCATION

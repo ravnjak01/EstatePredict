@@ -1,18 +1,16 @@
-﻿namespace EstatePredict.Api.Entities;
+﻿using Microsoft.AspNetCore.Identity;
 
-public class User
+namespace EstatePredict.Api.Entities;
+
+public class ApplicationUser:IdentityUser
 {
-    public int Id { get; set; }
+    public string FirstName { get; set; } = string.Empty;
 
-    public string FirstName { get; set; } = null!;
-    public string LastName { get; set; } = null!;
+    public string LastName { get; set; } = string.Empty;
 
-    public string Email { get; set; } = null!;
-    public string PasswordHash { get; set; } = null!;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    public string Role { get; set; } = "User";
-
-    public DateTime CreatedAt { get; set; }
+    public bool IsActive { get; set; } = true;
 
     public ICollection<Property> Properties { get; set; } = new List<Property>();
     public ICollection<Prediction> Predictions { get; set; } = new List<Prediction>();
